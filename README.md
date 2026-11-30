@@ -9,7 +9,7 @@ Millions of rural, elderly and low-literacy citizens face missing ration, short 
 docker compose up --build
 ```
 
-## Run (one command, no keys needed)
+## Docker Commands for Frontend and Backend 
 ```bash
 docker pull ghcr.io/swarupmore308/awaazsetu-frontend:latest
 docker pull ghcr.io/swarupmore308/awaazsetu-backend:latest
