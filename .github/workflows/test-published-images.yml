@@ -1,0 +1,68 @@
+
+name: Test Published AwaazSetu Images
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - docker-compose.ghcr.yml
+      - .github/workflows/test-published-images.yml
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  test-images:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Pull published images
+        run: docker compose -f docker-compose.ghcr.yml pull
+
+      - name: Start application
+        run: docker compose -f docker-compose.ghcr.yml up -d
+
+      - name: Check running containers
+        run: docker compose -f docker-compose.ghcr.yml ps
+
+      - name: Test frontend
+        run: |
+          for i in {1..30}; do
+            if curl -fsS http://localhost:3000/ -o /dev/null; then
+              echo "Frontend is responding!"
+              exit 0
+            fi
+            echo "Waiting for frontend..."
+            sleep 5
+          done
+          docker compose -f docker-compose.ghcr.yml logs
+          exit 1
+
+      - name: Test backend response
+        run: |
+          for i in {1..30}; do
+            CODE=$(curl --max-time 5 -sS -o /dev/null \
+              -w "%{http_code}" http://localhost:8080/ || true)
+            if [ "$CODE" != "000" ] && [ -n "$CODE" ]; then
+              echo "Backend is responding. HTTP status: $CODE"
+              exit 0
+            fi
+            echo "Waiting for backend..."
+            sleep 5
+          done
+          docker compose -f docker-compose.ghcr.yml logs
+          exit 1
+
+      - name: Show application logs
+        if: always()
+        run: docker compose -f docker-compose.ghcr.yml logs --no-color
+
+      - name: Stop application
+        if: always()
+        run: docker compose -f docker-compose.ghcr.yml down
