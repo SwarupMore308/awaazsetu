@@ -44,19 +44,23 @@ jobs:
           docker compose -f docker-compose.ghcr.yml logs
           exit 1
 
-      - name: Test backend response
+      - name: Test backend health endpoint
         run: |
           for i in {1..30}; do
-            CODE=$(curl --max-time 5 -sS -o /dev/null \
-              -w "%{http_code}" http://localhost:8080/ || true)
-            if [ "$CODE" != "000" ] && [ -n "$CODE" ]; then
-              echo "Backend is responding. HTTP status: $CODE"
+            RESPONSE=$(curl --max-time 5 -sS \
+              http://localhost:8080/api/health || true)
+
+            if echo "$RESPONSE" | grep -q '"status":"UP"'; then
+              echo "Backend health check passed!"
+              echo "$RESPONSE"
               exit 0
             fi
-            echo "Waiting for backend..."
+
+            echo "Waiting for backend health endpoint..."
             sleep 5
           done
-          docker compose -f docker-compose.ghcr.yml logs
+
+          docker compose -f docker-compose.ghcr.yml logs backend
           exit 1
 
       - name: Show application logs
