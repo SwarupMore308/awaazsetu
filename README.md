@@ -8,6 +8,13 @@ Millions of rural, elderly and low-literacy citizens face missing ration, short 
 ```bash
 docker compose up --build
 ```
+
+## Run (one command, no keys needed)
+```bash
+docker pull ghcr.io/swarupmore308/awaazsetu-frontend:latest
+docker pull ghcr.io/swarupmore308/awaazsetu-backend:latest
+```
+
 Open **http://localhost:3000** in Chrome (desktop or Android). Allow microphone access.
 
 No `.env` file is needed. To enable **Wispr Flow**, copy `.env.example` to `.env`, set `WISPR_API_KEY`, then run `docker compose up --build` again.
